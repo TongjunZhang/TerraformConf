@@ -1,0 +1,88 @@
+create or replace external table CDWPRD.LND_CCISITES.AIM_OTG_DOCUMENT_TYPE(
+	PART_TIMESTAMP TIMESTAMP_TZ(9) AS (TO_TIMESTAMP_TZ((SUBSTR(SPLIT_PART(METADATA$FILENAME, '.', 0), -14, 14)) || ' +00:00', 'YYYYMMDDHH24MISS TZH:TZM')))
+partition by (PART_TIMESTAMP)
+location=@CDWPRD.COMMON.DWH_LND/ccisites/ords/isit_aim/AIM_OTG_DOCUMENT_TYPE/
+auto_refresh=false
+file_format=COMMON.DWH_LND_FF_PARQUET
+;
+create or replace external table CDWPRD.LND_CCISITES.SCN_AIM_CC_LOCATION_LICENSE_INFO(
+	PART_TIMESTAMP TIMESTAMP_TZ(9) AS (TO_TIMESTAMP_TZ((SUBSTR(SPLIT_PART(METADATA$FILENAME, '.', 0), -14, 14)) || ' +00:00', 'YYYYMMDDHH24MISS TZH:TZM')))
+partition by (PART_TIMESTAMP)
+location=@CDWPRD.COMMON.DWH_LND/ccisites/ords/isit_aim/SCN_AIM_CC_LOCATION_LICENSE_INFO/
+auto_refresh=false
+file_format=COMMON.DWH_LND_FF_PARQUET
+;
+
+create or replace view CDWPRD.LND_CCISITES.AIM_OTG_DOCUMENT_TYPE_VW(
+	DOC_TYPE_NUM,
+	OTG_APP_NUM,
+	DOC_TYPE_NAME,
+	BATCH_ID,
+	EXTRACT_TIMESTAMP,
+	PART_TIMESTAMP
+) as 
+ with t as ( select max(PART_TIMESTAMP) AS MAX_PART_TIMESTAMP from 
+LND_CCISITES.AIM_OTG_DOCUMENT_TYPE)
+ select
+  value:DOC_TYPE_NUM::integer as DOC_TYPE_NUM
+, value:OTG_APP_NUM::integer as OTG_APP_NUM
+, value:DOC_TYPE_NAME::varchar(255) as DOC_TYPE_NAME
+, (case when value:BATCH_ID = ''   or value:BATCH_ID is NULL then 0 else value:BATCH_ID end)::float as BATCH_ID
+, to_timestamp_tz(to_char(value:EXTRACT_TIMESTAMP  || ' +00:00'),'YYYY-MM-DD HH24:MI:SS.FF TZH:TZM') as EXTRACT_TIMESTAMP
+, PART_TIMESTAMP as PART_TIMESTAMP
+from
+LND_CCISITES.AIM_OTG_DOCUMENT_TYPE
+as src 
+join t on src.PART_TIMESTAMP = t.MAX_PART_TIMESTAMP;
+create or replace view CDWPRD.LND_CCISITES.SCN_AIM_CC_LOCATION_LICENSE_INFO_VW(
+	BATCH_ID,
+	EXTRACT_TIMESTAMP,
+	THREE_GIS_ID_BKUP,
+	LICENSE_SEQ_NUM,
+	LICNS_NUM,
+	BE_SEQ,
+	LICNS_TYPE_LKUP_CODE,
+	LICNS_TYPE_NAME,
+	LICENSE_STATUS_CODE,
+	LICENSE_STATUS_NAME,
+	CONTRACT_ID,
+	PRNT_LICNS_NUM,
+	JDE_JOB_NUM,
+	ORG_NAME,
+	ORG_HI_LEVEL_NAME,
+	ORG_SEQ_NUM,
+	ORG_HI_LEVEL_SEQ_NUM,
+	BUS_UNIT,
+	SCU,
+	JDE_UNIT_TYPE,
+	CC_SCN_LOCATION_FEATUREID,
+	PART_TIMESTAMP
+) as with t AS
+	( select max(PART_TIMESTAMP) AS MAX_PART_TIMESTAMP from 
+	   LND_CCISITES.SCN_AIM_CC_LOCATION_LICENSE_INFO)
+	select
+	 value:BATCH_ID::varchar(100) as BATCH_ID
+	, to_timestamp_tz(to_char(value:EXTRACT_TIMESTAMP || '+00:00'),'YYYY-MM-DD HH24:MI:SS.FF TZH:TZM') as EXTRACT_TIMESTAMP
+	, value:THREE_GIS_ID_BKUP::varchar(1000) as THREE_GIS_ID_BKUP
+	, (case when value:LICENSE_SEQ_NUM = '' or value:LICENSE_SEQ_NUM is NULL then 0 else value:LICENSE_SEQ_NUM end)::float as LICENSE_SEQ_NUM
+	, (case when value:LICNS_NUM = '' or value:LICNS_NUM is NULL then 0 else value:LICNS_NUM end)::float as LICNS_NUM
+	, (case when value:BE_SEQ = '' or value:BE_SEQ is NULL then 0 else value:BE_SEQ end)::float as BE_SEQ	
+	, value:LICNS_TYPE_LKUP_CODE::varchar(4000) as LICNS_TYPE_LKUP_CODE
+	, value:LICNS_TYPE_NAME::varchar(4000) as LICNS_TYPE_NAME
+	, value:LICENSE_STATUS_CODE::varchar(4000) as LICENSE_STATUS_CODE
+	, value:LICENSE_STATUS_NAME::varchar(4000) as LICENSE_STATUS_NAME
+	, value:CONTRACT_ID::varchar(4000) as CONTRACT_ID
+	, (case when value:PRNT_LICNS_NUM = '' or value:PRNT_LICNS_NUM is NULL then 0 else value:PRNT_LICNS_NUM end)::float as PRNT_LICNS_NUM
+	, (case when value:JDE_JOB_NUM = '' or value:JDE_JOB_NUM is NULL then 0 else value:JDE_JOB_NUM end)::float as JDE_JOB_NUM
+	, value:ORG_NAME::varchar(4000) as ORG_NAME
+	, value:ORG_HI_LEVEL_NAME::varchar(4000) as ORG_HI_LEVEL_NAME
+	, (case when value:ORG_SEQ_NUM = '' or value:ORG_SEQ_NUM is NULL then 0 else value:ORG_SEQ_NUM end)::float as ORG_SEQ_NUM
+	, (case when value:ORG_HI_LEVEL_SEQ_NUM = '' or value:ORG_HI_LEVEL_SEQ_NUM is NULL then 0 else value:ORG_HI_LEVEL_SEQ_NUM end)::float as ORG_HI_LEVEL_SEQ_NUM
+	, value:BUS_UNIT::varchar(4000) as BUS_UNIT
+	, value:SCU::varchar(4000) as SCU
+	, value:JDE_UNIT_TYPE::varchar(4000) as JDE_UNIT_TYPE
+	, value:CC_SCN_LOCATION_FEATUREID::varchar(4000) as CC_SCN_LOCATION_FEATUREID
+	, PART_TIMESTAMP::TIMESTAMP AS PART_TIMESTAMP
+	from
+	LND_CCISITES.SCN_AIM_CC_LOCATION_LICENSE_INFO as src
+	join t on src.PART_TIMESTAMP = t.MAX_PART_TIMESTAMP;

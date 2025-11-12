@@ -1,0 +1,11 @@
+# Core dependencies for copy_records.py
+# Optional dependencies for enhanced functionality
+
+# For Excel file support
+pyspark>=3.0.0
+pandas>=1.0.0
+openpyxl>=3.0.0
+
+# For TES API client
+requests>=2.25.0
+urllib3>=1.26.0

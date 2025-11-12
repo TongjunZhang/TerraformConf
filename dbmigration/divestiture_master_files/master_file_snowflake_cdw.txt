@@ -1,0 +1,27 @@
+----------------CDW Snowflake Database----------------
+/dbmigration/snowflake/cdw/lnd_ccisites/initialize_schema.sql
+/dbmigration/snowflake/cdw/lnd_ccpsp_spo/initialize_schema.sql
+/dbmigration/snowflake/cdw/lnd_fusion/initialize_schema.sql
+/dbmigration/snowflake/cdw/lnd_ihub/initialize_schema.sql
+/dbmigration/snowflake/cdw/lnd_fusion/initialize_schema.sql
+/dbmigration/snowflake/cdw/stg_synapse/initialize_schema.sql
+/dbmigration/snowflake/cdw/stg_marketo/initialize_schema.sql
+/dbmigration/snowflake/cdw/stg_jde/initialize_schema.sql
+/dbmigration/snowflake/cdw/stg_ihub/initialize_schema.sql
+/dbmigration/snowflake/cdw/stg_fusion/initialize_schema.sql
+/dbmigration/snowflake/cdw/stg_fcrm/initialize_schema.sql
+/dbmigration/snowflake/cdw/stg_dynamics/initialize_schema.sql
+/dbmigration/snowflake/cdw/stg_ccpsp/initialize_schema.sql
+/dbmigration/snowflake/cdw/stg_business_managed/initialize_schema.sql
+
+/dbmigration/snowflake/cdw/atm/initialize_schema.sql
+/dbmigration/snowflake/cdw/datascience/initialize_schema.sql
+/dbmigration/snowflake/cdw/dm_marketing/initialize_schema.sql
+/dbmigration/snowflake/cdw/dm_sales/initialize_schema.sql
+/dbmigration/snowflake/cdw/dm_ccp/initialize_schema.sql
+/dbmigration/snowflake/cdw/dm_asset/initialize_schema.sql
+/dbmigration/snowflake/cdw/cur/initialize_schema.sql
+/dbmigration/snowflake/cdw/config/initialize_schema.sql
+/dbmigration/snowflake/cdw/common/initialize_schema.sql
+
+/dbmigration/snowflake/cdw/temp/initialize_schema.sql

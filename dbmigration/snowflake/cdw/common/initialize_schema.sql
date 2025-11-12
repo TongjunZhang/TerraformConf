@@ -1,0 +1,60 @@
+
+create or replace external table CDWPRD.COMMON.DYN_CCI_MILESTONE(
+	PART_TIMESTAMP TIMESTAMP_TZ(9) AS (TO_TIMESTAMP_TZ((SUBSTR(SPLIT_PART(METADATA$FILENAME, '.', 0), -14, 14)) || ' +00:00', 'YYYYMMDDHH24MISS TZH:TZM')))
+partition by (PART_TIMESTAMP)
+location=@CDWPRD.COMMON.DWH_STG/synapse/DYN_CCI_MILESTONE/
+auto_refresh=false
+file_format=COMMON.DWH_STG_FF_PARQUET
+;
+
+create or replace view CDWPRD.COMMON.DATABASE_SCHEMA_VIEW(
+	DATABASE_NAME,
+	SCHEMA_NAME
+) as select db.database_Name, sch.schema_name  
+from SNOWFLAKE.account_usage.databases db 
+inner join SNOWFLAKE.account_usage.schemata sch 
+   ON  db.database_name = sch.catalog_name 
+   where db.database_name in ('EAPPRD','CDWPRD','EXTDATAPRD')
+group by 1,2 order by 1;
+
+create or replace view CDWPRD.COMMON.WHEREAMI(
+	WHEREAMI
+) as 
+SELECT 'You are connected as: ' || CURRENT_USER()
+|| ' with Role: ' || CURRENT_ROLE()
+|| ' to Database: ' || CURRENT_DATABASE()
+|| ' using Warehouse: ' || CURRENT_WAREHOUSE()
+|| ' in Region: ' || CURRENT_REGION()
+|| ' and Account: ' || CURRENT_ACCOUNT() AS WHEREAMI;
+
+CREATE OR REPLACE FILE FORMAT CDWPRD.COMMON.DWH_LND_FF_CSV
+	SKIP_HEADER = 1
+	ESCAPE_UNENCLOSED_FIELD = 'NONE'
+	FIELD_OPTIONALLY_ENCLOSED_BY = '\"'
+COMMENT='Prestage CSV File format'
+;
+CREATE OR REPLACE FILE FORMAT CDWPRD.COMMON.DWH_LND_FF_JSON
+	TYPE = JSON
+	NULL_IF = ()
+	ALLOW_DUPLICATE = TRUE
+	STRIP_OUTER_ARRAY = TRUE
+COMMENT='Prestage JSON File format'
+;
+CREATE OR REPLACE FILE FORMAT CDWPRD.COMMON.DWH_LND_FF_PARQUET
+	TYPE = PARQUET
+	NULL_IF = ()
+	BINARY_AS_TEXT = FALSE
+COMMENT='Landing Parquet File format'
+;
+CREATE OR REPLACE FILE FORMAT CDWPRD.COMMON.DWH_STG_FF_CSV
+	SKIP_HEADER = 1
+	ESCAPE_UNENCLOSED_FIELD = 'NONE'
+	FIELD_OPTIONALLY_ENCLOSED_BY = '\"'
+COMMENT='Prestage CSV File format'
+;
+CREATE OR REPLACE FILE FORMAT CDWPRD.COMMON.DWH_STG_FF_PARQUET
+	TYPE = PARQUET
+	NULL_IF = ()
+	BINARY_AS_TEXT = FALSE
+COMMENT='Staging Parquet File Format'
+;

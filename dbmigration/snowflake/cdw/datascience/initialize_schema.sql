@@ -1,0 +1,6 @@
+create or replace schema CDWPRD.DATASCIENCE COMMENT='Schema for Data Science team related Objects';
+
+create or replace TABLE CDWPRD.DATASCIENCE.FIBER_DEMAND_OUTPUT (
+	INFOGROUP_ID VARCHAR(16777216),
+	ESTIMATED_MONTHLY_SPEND FLOAT
+);

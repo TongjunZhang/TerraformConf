@@ -1,0 +1,8 @@
+{
+  "sfUrl": "https://ccic-mainnew.snowflakecomputing.com/",
+  "sfWarehouse": "EXTNONPRD_WH",
+  "sfRole": "DEV_EXTDATADEV_DEVELOPER_RW_ROLE",
+  "sfTargetDB": "EXTDATADEV",
+  "sfTargetSchema": "FCC",
+  "sfSecretName": "dev/eap/snowflake-extdata-service-account-oauth/snowflakedb"
+}
